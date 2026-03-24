@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lnn_racing"
+version = "0.1.0"
+description = "CfC vs GRU vs MLP memory in a friction-limit racing controller (own GPU vehicle simulator)"
+requires-python = ">=3.12"
+dependencies = ["torch", "ncps==1.0.1", "rsl-rl-lib==5.5.1", "tensordict", "numpy", "pyyaml", "matplotlib",
+                "imageio-ffmpeg", "tensorboard"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

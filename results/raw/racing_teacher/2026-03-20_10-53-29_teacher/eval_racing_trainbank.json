@@ -1,0 +1,20 @@
+{
+ "run": "logs/rsl_rl/racing_teacher/2026-03-20_10-53-29_teacher",
+ "checkpoint": "model_1499.pt",
+ "track_seed": 0,
+ "n_tracks": 1024,
+ "results": {
+  "nominal": {
+   "completion": 0.973388671875,
+   "laps": 3.8679697513580322,
+   "speed": 5.564861297607422,
+   "lat_err": 0.4727667570114136
+  },
+  "low_mu": {
+   "completion": 0.963134765625,
+   "laps": 3.0793282985687256,
+   "speed": 4.4482269287109375,
+   "lat_err": 0.47278380393981934
+  }
+ }
+}

@@ -1,0 +1,64 @@
+algorithm:
+  class_name: Distillation
+  gradient_length: 32
+  learning_rate: 0.001
+  loss_type: mse
+  max_grad_norm: 1.0
+  num_learning_epochs: 1
+  optimizer: adam
+check_for_nan: true
+class_name: DistillationRunner
+device: cuda:0
+experiment_name: racing_gate
+logger: tensorboard
+max_iterations: 1000
+multi_gpu: null
+num_steps_per_env: 32
+obs_groups:
+  student:
+  - policy
+  - timing
+  teacher:
+  - policy
+  - privileged
+  - timing
+run_name: mlp
+save_interval: 100
+seed: 0
+student:
+  activation: elu
+  class_name: lnn_robotics.models.memory_model:MemoryModel
+  distribution_cfg:
+    class_name: GaussianDistribution
+    init_std: 0.05
+    std_range:
+    - 1.0e-06
+    - 1000000.0
+    std_type: scalar
+  dt_group: timing
+  hidden_dims:
+  - 256
+  - 128
+  memory:
+    hidden_dims:
+    - 384
+    - 128
+    k: 1
+    type: mlp
+  obs_normalization: true
+teacher:
+  activation: elu
+  class_name: MLPModel
+  distribution_cfg:
+    class_name: GaussianDistribution
+    init_std: 0.6
+    std_range:
+    - 1.0e-06
+    - 1000000.0
+    std_type: scalar
+  hidden_dims:
+  - 512
+  - 256
+  - 128
+  obs_normalization: true
+torch_compile_mode: null

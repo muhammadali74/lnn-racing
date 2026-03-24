@@ -1,0 +1,14 @@
+{
+ "run": "logs/rsl_rl/racing_gate_rl/2026-03-20_11-30-25_mlp_hist",
+ "checkpoint": "model_1499.pt",
+ "track_seed": 0,
+ "n_tracks": 1024,
+ "results": {
+  "nominal": {
+   "completion": 0.919189453125,
+   "laps": 3.615013599395752,
+   "speed": 5.335624694824219,
+   "lat_err": 0.37429291009902954
+  }
+ }
+}
