@@ -1,13 +1,13 @@
-# E2: Friction-limit racing, what we ran and what it tells us
+# Friction-limit racing: what we ran and what it tells us
 
-*Write-up of the first E2 racing experiments, 2026-03-20. Our own GPU vehicle simulator, one RTX 5090, one seed per run. No CfC has been trained on this task yet: these are the go/no-go "gate" runs (memoryless MLP vs 10-frame-window MLP vs GRU) that decide whether a CfC study makes sense. Figures are in `results/figures/e2_*.png`, videos in `results/videos/racing_gate_*`, raw results in `logs/rsl_rl/racing_*`.*
+*Write-up of the first racing experiments, 2026-03-20. Our own GPU vehicle simulator, one RTX 5090, one seed per run. These runs compare a memoryless MLP, a 10-frame-window MLP and a GRU; no CfC has been trained on this task yet. Figures are in `results/figures/e2_*.png`, videos in `results/videos/racing_gate_*`, raw results in `logs/rsl_rl/racing_*`.*
 
 ## Summary
 
 We built a 1/10-scale race car simulator with Pacejka tires on the GPU. Road friction, a slippery patch, tire wear, tire shape, mass, inertia, grip balance, actuator lags, latency and the control period (10–100 ms) are all randomized and **hidden from the driving policy**. A "teacher" policy that sees all of this was trained first. Students that see only normal car sensors were then trained in two ways: by imitating the teacher (distillation with DAgger) and directly with reinforcement learning (PPO with a privileged critic).
 
 - **The teacher drives well on unseen tracks:** 96.9% of 30 s episodes without a crash, 5.6 m/s average, slowing to 4.5 m/s on low grip and speeding to 6.6 m/s on high grip.
-- **RL students drive almost as well without seeing the hidden physics:** MLP 91.8%, window MLP 91.9%, GRU 84.2%. The memoryless MLP is best, as in E1. It also adapts its speed to the hidden friction almost exactly like the teacher. It reads grip from the current sensor frame (lateral acceleration and yaw rate against steering), not from memory.
+- **RL students drive almost as well without seeing the hidden physics:** MLP 91.8%, window MLP 91.9%, GRU 84.2%. The memoryless MLP is best, as in the Go2 experiment. It also adapts its speed to the hidden friction almost exactly like the teacher. It reads grip from the current sensor frame (lateral acceleration and yaw rate against steering), not from memory.
 - **Imitation students drive poorly:** 20–43%. They copy the teacher's racing line but cannot hold it without the teacher's information. Under imitation, though, **memory helps a lot**: GRU 43.0% and window MLP 41.2% vs MLP 22.3%, with the edge-margin teacher.
 - **The gap a memory could close at best is small.** Teacher minus RL MLP is about 5 points, and most of it comes from the teacher seeing the wet patch before reaching it (anticipation), which memory cannot provide on a first encounter. On later laps the patch is in the same place, so a memory could in principle learn to anticipate it. **No student learned to do this.**
 
@@ -15,9 +15,9 @@ We built a 1/10-scale race car simulator with Pacejka tires on the GPU. Road fri
 
 ## 1. Why this task
 
-The original E2 plan put a CfC into an urban self-driving stack. Adaptive MPC already solves urban path tracking well, so we moved to driving at the friction limit. That is where learned controllers have shown wins over MPC (GT Sophy, drone racing, small-car drifting), and where the car must cope with **hidden** state (friction, tire condition, actuator lag). No liquid network has been used in racing, drifting or RL vehicle control, and no paper compares memory architectures there (`reports/E3 novelty and E2 racing pivot.md`).
+We chose driving at the friction limit because adaptive MPC already solves ordinary path tracking well. The friction limit is where learned controllers have shown wins over MPC (GT Sophy, drone racing, small-car drifting), and where the car must cope with **hidden** state (friction, tire condition, actuator lag). No liquid network has been used in racing, drifting or RL vehicle control, and no paper compares memory architectures there.
 
-The design followed the E1 lessons: the student never sees lateral velocity, slip angles, friction or any physical parameter; the control period spans 10× (10–100 ms); an MLP-vs-GRU gate comes before any CfC run; and imitation is tried alongside RL.
+The design followed the Go2 lessons: the student never sees lateral velocity, slip angles, friction or any physical parameter; the control period spans 10× (10–100 ms); and imitation is tried alongside RL.
 
 ## 2. Simulator
 
@@ -141,7 +141,7 @@ The teacher knows every hidden quantity exactly. The gap between the teacher and
 
 ![Friction adaptation](../results/figures/e2_friction_adaptation.png)
 
-Binned by the episode's hidden friction (8192 cars per policy), the MLP's mean speed rises from 4.0 m/s at μ ≈ 0.4 to 6.5 m/s at μ ≈ 1.0. That tracks the teacher (4.2 → 6.8 m/s) and is indistinguishable from the GRU and window MLP. Its completion is flat across friction (0.91–0.93). **A memoryless policy adapts its speed to a friction it is never told.** The likely mechanism: the lateral acceleration and yaw rate the car achieves for a given steering angle reveal how close the tires are to their limit, within one control step. As in E1, "hidden" did not mean "needs memory".
+Binned by the episode's hidden friction (8192 cars per policy), the MLP's mean speed rises from 4.0 m/s at μ ≈ 0.4 to 6.5 m/s at μ ≈ 1.0. That tracks the teacher (4.2 → 6.8 m/s) and is indistinguishable from the GRU and window MLP. Its completion is flat across friction (0.91–0.93). **A memoryless policy adapts its speed to a friction it is never told.** The likely mechanism: the lateral acceleration and yaw rate the car achieves for a given steering angle reveal how close the tires are to their limit, within one control step. As in the Go2 experiment, "hidden" did not mean "needs memory".
 
 The GRU's completion falls as friction rises (0.88 → 0.79). It loses most where grip is plentiful and speeds are high, a control-precision problem, not a friction-inference one.
 
@@ -174,18 +174,17 @@ Under imitation, memory helps (+19–21 points over the MLP). The student must g
 
 ## 6. Caveats
 
-- **One seed** per run, and only 1000–1500 iterations. The RL GRU's deficit may partly be slower learning (as in E1), and no GRU-specific tuning was done.
+- **One seed** per run, and only 1000–1500 iterations. The RL GRU's deficit may partly be slower learning (as in the Go2 experiment), and no GRU-specific tuning was done.
 - **The tracks are mild:** smooth loops with a 1.2 m minimum radius, no chicanes or hairpins. A harder track generator could raise the value of planning and state estimation.
 - **Simplified physics:** planar single-track model, generic tire values, friction-circle approximation, no suspension or tire temperature. Claims are about this simulated car.
 - The student observes 12 centre-line points ahead plus lateral and heading error, i.e. it is assumed to be localized. That is realistic for racing, but it means the track ahead is never hidden.
-- **No CfC run yet**, deliberately: the gate came first.
+- **No CfC run yet.**
 
 ## 7. What we understand now
 
 1. In this racing task, as in Go2, the hidden physics shows up in the current sensor frame quickly enough for a feedforward policy to react. Measured directly: the teacher-vs-MLP ceiling is about 5 points, and the MLP's speed-vs-friction curve matches the teacher's.
 2. The only information here that is genuinely in the past is **where the patch was on the previous lap.** It requires memory over about 10 s, which our recurrent training (32-step windows) cannot learn.
 3. Memory helps under imitation, where the student must guess a better-informed teacher's actions. But imitation students drive too badly to be the main comparison.
-4. Before building another task, measure its ceiling: MLP on current observations vs MLP given the true hidden state. That number would have predicted both E1 and E2.
 
 Open questions:
 - Would a task where the hidden state does **not** show up immediately (e.g. friction that only matters in rare, high-speed corners; occluded track ahead; GPS or vision dropouts lasting seconds) give a large ceiling?

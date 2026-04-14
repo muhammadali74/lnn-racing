@@ -1,4 +1,4 @@
-"""Batched time-trial racing env for rsl_rl (PLAN_E2_racing.md §2-3).
+"""Batched time-trial racing env for rsl_rl.
 
 RacingEnv implements rsl_rl's VecEnv directly (no Isaac Lab): N cars, each on its own random closed track,
 each with its own hidden physics and its own control period every step.
@@ -10,7 +10,7 @@ Observation groups
                 NOT lateral velocity, slip angles, friction or any physical parameter.
     privileged  teacher / critic only: lateral velocity, slip angles, current friction at the car and ahead,
                 all randomized physical parameters, actuator delay.
-    timing      (N, 1) period of the step just taken / nominal period (same convention as E1's Δt group).
+    timing      (N, 1) period of the step just taken / nominal period (same convention as the Go2 Δt group).
 
 Hidden variation (randomized per episode unless noted; ranges in RacingEnvCfg):
     road friction, a low-grip patch on part of the track (friction changes mid-lap), tire wear over the

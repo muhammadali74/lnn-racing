@@ -1,4 +1,4 @@
-"""Per-car analysis of a racing policy on held-out tracks (for the E2 write-up; no new training).
+"""Per-car analysis of a racing policy on held-out tracks (for the racing write-up; no new training).
 
     python scripts/analyze_racing.py --run <run_dir> [--num_envs 8192]
 

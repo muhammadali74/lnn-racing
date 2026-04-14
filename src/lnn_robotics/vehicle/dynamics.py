@@ -1,4 +1,4 @@
-"""Batched dynamic single-track (bicycle) model with Pacejka tires, on the GPU (PLAN_E2_racing.md §2).
+"""Batched dynamic single-track (bicycle) model with Pacejka tires, on the GPU.
 
 Every tensor has a leading batch dimension (num_envs). Nothing here knows about tracks, rewards or
 observations; see env.py.

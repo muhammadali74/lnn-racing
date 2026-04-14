@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# E2 racing go/no-go gate (PLAN_E2_racing.md §5): distill MLP / 10-frame MLP / GRU students from one teacher,
+# Racing comparison: distill MLP / 10-frame MLP / GRU students from one teacher,
 # in parallel, then evaluate them and the teacher on held-out tracks.
 #   Usage: scripts/run_racing_gate.sh <teacher_checkpoint> [seed] [iters]
 set -uo pipefail

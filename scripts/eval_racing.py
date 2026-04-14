@@ -1,4 +1,4 @@
-"""Evaluate a racing teacher or student on HELD-OUT tracks (PLAN_E2_racing.md §4).
+"""Evaluate a racing teacher or student on HELD-OUT tracks.
 
     python scripts/eval_racing.py --run logs/rsl_rl/racing_gate/<run_dir> [--conditions nominal low_mu dt20]
 

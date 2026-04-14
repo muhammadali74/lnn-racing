@@ -1,4 +1,4 @@
-"""Random closed race tracks + batched projection onto the centerline (PLAN_E2_racing.md §2).
+"""Random closed race tracks + batched projection onto the centerline.
 
 A track is a smooth closed centerline r(theta) = R0 (1 + sum_k a_k cos(k theta + phi_k)), k = 2..5, resampled to
 uniform arclength (ds = 5 cm), plus a constant width. Tracks are rejected if the minimum radius of curvature

@@ -1,4 +1,4 @@
-"""Unit tests for the memory cores (PLAN.md §8 week 1): shapes, Δt handling, state reset, PPO batch consistency."""
+"""Unit tests for the memory cores: shapes, Δt handling, state reset, PPO batch consistency."""
 
 import pytest
 import torch

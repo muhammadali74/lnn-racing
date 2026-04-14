@@ -1,10 +1,10 @@
-"""E2 racing: train the privileged teacher (PPO) or distill a student memory variant (PLAN_E2_racing.md §3).
+"""Racing: train the privileged teacher (PPO) or distill a student memory variant.
 
     python scripts/train_racing.py teacher --seed 0 --iters 1500
     python scripts/train_racing.py student --variant gru --seed 0 --iters 1000 --teacher <teacher_run>/model_1499.pt
 
 Teacher: MLP actor + critic on policy + privileged + timing (sees the hidden physics), PPO.
-Student: MemoryModel (the swappable core from E1) on policy + timing only, trained by rsl_rl Distillation:
+Student: MemoryModel (the swappable core from the Go2 experiment) on policy + timing only, trained by rsl_rl Distillation:
 the STUDENT drives (its own actions step the env, DAgger-style) and regresses the teacher's action at every
 visited state. Everything except the memory core is shared across variants.
 Logs: logs/rsl_rl/<experiment>/<date>_<run_name>/  (params/ has the env + train configs).
@@ -89,7 +89,7 @@ def student_cfg(variant: str, seed: int, iters: int, experiment: str) -> dict:
 
 def rl_student_cfg(variant: str, seed: int, iters: int, experiment: str) -> dict:
     """One-stage alternative: the student memory actor trained directly with PPO; the critic sees privileged
-    obs (asymmetric actor-critic, as in E1 and DreamWaQ-style locomotion)."""
+    obs (asymmetric actor-critic, as in the Go2 experiment and DreamWaQ-style locomotion)."""
     c = teacher_cfg(seed, iters)
     c.update({"experiment_name": experiment, "run_name": variant,
               "obs_groups": {"actor": ["policy", "timing"], "critic": TEACHER_GROUPS}})

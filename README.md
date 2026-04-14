@@ -1,8 +1,10 @@
 # Memory at the friction limit: MLP vs GRU in a learned racing controller
 
-A 1/10-scale race car must drive fast on unseen tracks while friction, a wet patch, tire wear, mass and actuator lag are randomized and **hidden** from the policy. Does a memory module (GRU, later CfC) help it infer the hidden physics? Our own GPU vehicle simulator (Pacejka tires, ~15 ms per step for 16k cars), PyTorch + rsl-rl, seed 0. This is the go/no-go gate before any CfC runs.
+A 1/10-scale race car must drive fast on unseen tracks while friction, a wet patch, tire wear, mass and actuator lag are randomized and **hidden** from the policy. Does a memory module (GRU) help it infer the hidden physics? Our own GPU vehicle simulator (Pacejka tires, ~15 ms per step for 16k cars), PyTorch + rsl-rl, seed 0.
 
 ![RL students vs teacher](results/videos/racing_compare_rl.gif)
+
+*RL mode: students trained by PPO (privileged critic), with the teacher for reference. Held-out track.*
 
 ## Results (4096 cars, 30 s each, held-out tracks)
 
@@ -15,7 +17,7 @@ A 1/10-scale race car must drive fast on unseen tracks while friction, a wet pat
 | Distilled student, MLP | 0.22 | 0.33 | 0.22 | 5.0 |
 | Distilled student, GRU | 0.43 | 0.57 | 0.37 | 5.2 |
 
-**Gate not passed.**
+**Memory did not help.**
 - With RL, the memoryless MLP is best. It adapts its speed to the hidden friction just like the teacher, reading grip from the current sensor frame.
 - With imitation, memory helps (GRU 0.43 vs MLP 0.22), but those students drive poorly.
 - The teacher's real edge is anticipating the wet patch. No student learned to remember where the patch was on the previous lap.
@@ -30,7 +32,9 @@ A 1/10-scale race car must drive fast on unseen tracks while friction, a wet pat
 
 ![Distilled students](results/videos/racing_compare_distill.gif)
 
-Full write-up: [reports/E2 friction limit racing writeup.md](reports/E2%20friction%20limit%20racing%20writeup.md)
+*Distillation mode: students trained to imitate the teacher (DAgger). Same held-out track.*
+
+Full write-up: [reports/Friction limit racing writeup.md](reports/Friction%20limit%20racing%20writeup.md)
 
 ## Run
 

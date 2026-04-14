@@ -1,4 +1,4 @@
-"""Figures for the two task write-ups (reports/E1 ..., reports/E2 ...). Reads existing results only.
+"""Figures for the two task write-ups (quadruped and racing reports). Reads existing results only.
 
     python scripts/make_writeup_figs.py [e1] [e2]
 
@@ -71,7 +71,7 @@ def smooth(y, k=25):
     return np.r_[np.full(k - 1, np.nan), c]
 
 
-# ================================================================================================ E1
+# ================================================================================================ Go2
 E1 = os.path.join(ROOT, "logs", "rsl_rl")
 E1_TIMING = {v: f"{E1}/go2_blind_timing/{d}" for v, d in {
     "gru": "2026-03-12_21-50-09_gru", "cfc": "2026-03-12_22-26-28_cfc", "gru_dt": "2026-03-12_23-08-25_gru_dt",
@@ -251,7 +251,7 @@ def e1_memory_gate():
     save(fig, "e1_memory_gate.png")
 
 
-# ================================================================================================ E2
+# ================================================================================================ racing
 RACE = os.path.join(ROOT, "logs", "rsl_rl")
 E2_RUNS = {
     "teacher": f"{RACE}/racing_teacher/2026-03-20_10-53-29_teacher",
